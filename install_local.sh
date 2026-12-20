@@ -47,9 +47,10 @@ mkc 滚木 gunmu
 mkc gunmu gunmu
 [ -f "$SRC/eggs/cbterm.py" ] && cp "$SRC/eggs/cbterm.py" "$EGGDIR/cbterm.py"
 ok "$_n 个彩蛋装好了（含尺寸总控 term）"
+[ -f "$SRC/eggpack.html" ] && cp "$SRC/eggpack.html" "$DOC/eggpack.html"
 
 say "装 menu / random / doctor / ba / badapple"
-for _c in menu random doctor ba badapple; do
+for _c in menu random doctor ba badapple app; do
     if [ -f "$SRC/$_c" ]; then
         cp "$SRC/$_c" "$BIN/$_c" && chmod +x "$BIN/$_c"
     else
