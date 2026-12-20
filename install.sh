@@ -27,7 +27,7 @@ BIN="$HOME/Documents/bin"
 DOC="$HOME/Documents"
 EGGDIR="$DOC/eggs"
 
-EGGS="ghost potato crash wisdom secret roulette matrix hack train coffee coin dice progress luck crt weather yay maze term"
+EGGS="ghost potato crash wisdom secret roulette matrix hack train coffee coin dice progress luck crt weather yay maze term gunmu"
 
 say()  { printf '\033[36m==>\033[0m %s\n' "$1"; }
 warn() { printf '\033[33m[!]\033[0m %s\n' "$1"; }
@@ -85,6 +85,8 @@ for _e in $EGGS; do
     fi
 done
 mkc sl train          # 老规矩：sl 也是一列火车
+mkc 滚木 gunmu         # 中文名：滚木 → 整屏白
+mkc gunmu gunmu
 
 # 总控模块：所有命令都从这里取屏幕尺寸（缺了也能跑，各自量）
 say "下载尺寸总控 cbterm.py"
@@ -130,6 +132,7 @@ printf '    train  /  sl   火车过站\n'
 printf '    yay            撒彩带\n'
 printf '    maze           迷宫小游戏\n'
 printf '    term           看屏幕多少列多少行（所有命令按它适配）\n'
+printf '    滚木           整屏白（回车恢复，或滚木 3 白 3 秒）\n'
 printf '    ba             Bad Apple 字符动画（首次转换要等 1-2 分钟）\n\n'
 
 case ":$PATH:" in
