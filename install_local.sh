@@ -12,7 +12,7 @@ SRC=$(cd "$(dirname "$0")" 2>/dev/null && pwd) || SRC="$PWD"
 BIN="$HOME/Documents/bin"
 DOC="$HOME/Documents"
 EGGDIR="$DOC/eggs"
-EGGS="ghost potato crash wisdom secret roulette matrix hack train coffee coin dice progress luck crt weather yay maze term gunmu"
+EGGS="ghost potato crash wisdom secret roulette matrix hack train coffee coin dice progress luck crt weather yay maze term gunmu gui"
 
 say()  { printf '\033[36m==>\033[0m %s\n' "$1"; }
 warn() { printf '\033[33m[!]\033[0m %s\n' "$1"; }
