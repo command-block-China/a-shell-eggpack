@@ -49,7 +49,8 @@ export PATH="$HOME/Documents/bin:$PATH"
 
 | 命令 | 干什么 |
 | --- | --- |
-| `app` | 真图形界面：复制 CDN 链接并在 Safari 打开（`app local` 离线起服务，`app url` 只出链接） |
+| `app` | 真图形界面（GitHub Pages 托管，无限速；`app local` 离线起服务，`app url` 打印两个链接） |
+| — | 网页直链 `https://command-block-china.github.io/a-shell-eggpack/eggpack.html` |
 | `gui` | 字符图形界面：整屏彩色面板，输入编号回车就跑 |
 | `滚木` / `gunmu` | 整屏白（回车恢复；`滚木 3` = 白 3 秒；`滚木 --back` = 整屏黑） |
 | `term` | 屏幕尺寸总控：看多少列多少行，可强制 |
