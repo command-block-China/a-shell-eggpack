@@ -99,7 +99,7 @@ fetch cbterm.py "$EGGDIR/cbterm.py" || warn "cbterm.py 没下下来 —— 命�
 
 # 3. 独立的几个命令
 say "下载 menu / random / doctor / ba / badapple"
-for _c in menu random doctor ba badapple; do
+for _c in menu random doctor ba badapple app; do
     if fetch "$_c" "$BIN/$_c"; then
         chmod +x "$BIN/$_c"
         printf '    %-10s ok\n' "$_c"
@@ -112,6 +112,8 @@ done
 # 4. Bad Apple 本体
 say "下载 badapple.py"
 fetch badapple.py "$DOC/badapple.py" || FAILED="$FAILED badapple.py"
+say "下载图形界面 eggpack.html"
+fetch eggpack.html "$DOC/eggpack.html" || FAILED="$FAILED eggpack.html"
 
 if [ -f "$DOC/badapple.mp4" ]; then
     ok "badapple.mp4 已存在，跳过（13.8MB 不用重复下）"
