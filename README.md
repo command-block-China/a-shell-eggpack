@@ -10,16 +10,20 @@
 
 ### 路线 A：联网一条命令
 
-```sh
-curl -L https://raw.githubusercontent.com/command-block-China/a-shell-eggpack/main/install.sh | sh
-```
-
-国内 raw 打不开就换这两条：
+国内直连 `raw.githubusercontent.com` 基本连不上（curl 会秒报 `error 7`），所以优先用 jsDelivr：
 
 ```sh
 curl -L https://cdn.jsdelivr.net/gh/command-block-China/a-shell-eggpack@main/install.sh | sh
-curl -L https://gh-proxy.com/https://raw.githubusercontent.com/command-block-China/a-shell-eggpack/main/install.sh | sh
 ```
+
+jsDelivr 也不行，就换这两条：
+
+```sh
+curl -L https://gh-proxy.com/https://raw.githubusercontent.com/command-block-China/a-shell-eggpack/main/install.sh | sh
+curl -L https://raw.githubusercontent.com/command-block-China/a-shell-eggpack/main/install.sh | sh
+```
+
+安装脚本自身也内置了镜像回退（jsDelivr → gcore → gh-proxy → github → raw → fastly），一条不通会自动试下一条。
 
 ### 路线 B：离线（不联网、不编译、不用登录）
 
@@ -162,6 +166,7 @@ doctor
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
+| `Failed to connect ... port 443` | raw.githubusercontent 被墙 | 换 jsDelivr 那条命令 |
 | `command not found: ghost` | `~/Documents/bin` 不在 PATH | `export PATH="$HOME/Documents/bin:$PATH"` |
 | `python3: not found` | 没装 python | `pkg install python3` |
 | 跑起来乱码/花屏 | 终端太窄或字体问题 | 先 `term test` 看边框，再 `term 100 30` 强制一个合适的尺寸 |
