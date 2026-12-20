@@ -11,12 +11,17 @@ REPO="command-block-China/a-shell-eggpack"
 BRANCH="${CB_REF:-main}"   # CB_REF=<commit> 可锁定某个提交，保证拿到的不是 CDN 旧缓存
 
 # 顺序：GitHub 原始地址最新（但有几分钟缓存），jsDelivr 快但 @分支 会滞后 12 小时
+case "$BRANCH" in
+    [0-9a-f][0-9a-f][0-9a-f][0-9a-f]*) _gh="https://github.com/$REPO/raw/$BRANCH"; _raw="https://raw.githubusercontent.com/$REPO/$BRANCH" ;;
+    *)                                   _gh="https://github.com/$REPO/raw/refs/heads/$BRANCH"; _raw="https://raw.githubusercontent.com/$REPO/$BRANCH" ;;
+esac
+
 MIRRORS="
-https://github.com/$REPO/raw/refs/heads/$BRANCH
+$_gh
 https://cdn.jsdelivr.net/gh/$REPO@$BRANCH
 https://gh-proxy.com/https://raw.githubusercontent.com/$REPO/$BRANCH
 https://gcore.jsdelivr.net/gh/$REPO@$BRANCH
-https://raw.githubusercontent.com/$REPO/$BRANCH
+$_raw
 https://fastly.jsdelivr.net/gh/$REPO@$BRANCH
 "
 
@@ -51,6 +56,9 @@ fetch() {
                 *)      _bad='^ *(<!doctype|<html|404:|429:|500:|503:|error|Couldn.t find|Failed to resolve|Package size exceeded|rate limit)' ;;
             esac
             if [ -s "$_dest" ] && ! grep -qiE "$_bad" "$_dest"; then
+                case "$_name" in
+                    *.html) grep -qi "EGGPACK" "$_dest" || continue ;;
+                esac
                 return 0
             fi
         done
