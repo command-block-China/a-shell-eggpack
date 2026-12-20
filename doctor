@@ -1,0 +1,80 @@
+#!/bin/sh
+# doctor —— 装坏了就跑这个，把整段输出发我
+# 用法：doctor      （或者 sh ~/Documents/bin/doctor）
+BIN="$HOME/Documents/bin"
+DOC="$HOME/Documents"
+EGGDIR="$DOC/eggs"
+EGGS="ghost potato crash wisdom secret roulette matrix hack train coffee coin dice progress luck crt weather yay maze"
+
+s() { printf '\n\033[36m== %s ==\033[0m\n' "$1"; }
+ok()   { printf '  \033[32mok\033[0m %s\n' "$1"; }
+bad()  { printf '  \033[31m!!\033[0m %s\n' "$1"; }
+
+s "0. 环境"
+echo "  HOME = $HOME"
+echo "  PWD  = $(pwd)"
+echo "  PATH = $PATH"
+command -v python3 >/dev/null 2>&1 && python3 -V 2>&1 | sed 's/^/  /' || bad "没有 python3（pkg install python3）"
+command -v ffmpeg  >/dev/null 2>&1 && echo "  ffmpeg: $(command -v ffmpeg)" || echo "  ffmpeg: 没有（ba 需要）"
+
+case ":$PATH:" in
+    *":$BIN:"*) ok "PATH 里有 $BIN" ;;
+    *) bad "PATH 里没有 $BIN —— export PATH=\"\$HOME/Documents/bin:\$PATH\"" ;;
+esac
+
+s "1. bin 里有什么"
+if [ -d "$BIN" ]; then ls -l "$BIN" 2>&1 | sed 's/^/  /'; else bad "$BIN 不存在"; fi
+
+s "2. eggs 里有什么"
+if [ -d "$EGGDIR" ]; then ls -l "$EGGDIR" 2>&1 | sed 's/^/  /'; else bad "$EGGDIR 不存在"; fi
+
+s "3. 每个命令对不对得上"
+for _e in $EGGS; do
+    _py="$EGGDIR/$_e.py"
+    _cmd="$BIN/$_e"
+    if [ -f "$_py" ] && [ -x "$_cmd" ]; then
+        ok "$_e"
+    else
+        [ -f "$_py" ] || bad "$_e.py 缺失"
+        [ -x "$_cmd" ] || bad "$_e 启动器缺失或没有执行权限"
+    fi
+done
+
+s "4. 启动器长什么样（ghost 示例）"
+[ -f "$BIN/ghost" ] && cat "$BIN/ghost" | sed 's/^/  /' || bad "没有 $BIN/ghost"
+
+s "5. 直接跑一个试试（wisdom）"
+if [ -f "$EGGDIR/wisdom.py" ]; then
+    python3 "$EGGDIR/wisdom.py" 2>&1 | head -6 | sed 's/^/  /'
+    echo "  ---- exit=$?"
+else
+    bad "没有 wisdom.py"
+fi
+
+s "6. 走命令再跑一遍"
+if command -v wisdom >/dev/null 2>&1; then
+    wisdom 2>&1 | head -4 | sed 's/^/  /'
+else
+    bad "命令 wisdom 找不到（PATH 问题）"
+fi
+
+s "7. 旧版 candybag 残留"
+for _f in "$BIN/candybag" "$BIN/candybag.wasm" "$DOC/candybag.py" "$DOC/candybag.c"; do
+    [ -e "$_f" ] && bad "还在：$_f" || ok "干净：$_f"
+done
+
+s "8. 尺寸总控"
+if [ -f "$EGGDIR/cbterm.py" ]; then
+    python3 "$EGGDIR/cbterm.py" 2>&1 | sed 's/^/  /'
+    [ -f "$HOME/.cbterm.conf" ] && echo "  固定值：$(cat "$HOME/.cbterm.conf")" || echo "  固定值：无（走自动检测）"
+    echo "  COLUMNS=${COLUMNS:-未设置} LINES=${LINES:-未设置}"
+else
+    bad "没有 cbterm.py（term 用不了，命令会自动退回各自检测）"
+fi
+
+s "9. Bad Apple"
+for _f in "$DOC/badapple.py" "$DOC/badapple.mp4" "$BIN/ba" "$BIN/badapple"; do
+    [ -f "$_f" ] && ok "$_f" || bad "缺 $_f"
+done
+
+printf '\n\033[36m把上面整段发我，我按这个改。\033[0m\n'

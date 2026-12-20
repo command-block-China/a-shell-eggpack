@@ -1,0 +1,35 @@
+#!/bin/sh
+# menu —— 列出彩蛋包里所有独立命令
+B='\033[1m'
+D='\033[2m'
+C='\033[36m'
+R='\033[0m'
+
+printf "${B}a-shell 彩蛋包${R} ${D}—— 每个都是一个独立命令，不用加子命令${R}\n\n"
+
+printf '  %-10s %s\n' ghost    "幽灵终端：假装有人路过"
+printf '  %-10s %s\n' potato   "把系统变成一颗土豆"
+printf '  %-10s %s\n' crash    "假内核崩溃（别担心）"
+printf '  %-10s %s\n' wisdom   "终端贤者随机语录"
+printf '  %-10s %s\n' secret   "藏着一只猫"
+printf '  %-10s %s\n' roulette "彩蛋轮盘"
+printf '  %-10s %s\n' matrix   "终端字符雨"
+printf '  %-10s %s\n' hack     "假入侵滚屏（最后会坦白）"
+printf '  %-10s %s\n' train    "一列火车横穿终端（别名 sl）"
+printf '  %-10s %s\n' coffee   "画一杯会冒热气的咖啡"
+printf '  %-10s %s\n' coin     "抛硬币"
+printf '  %-10s %s\n' dice     "掷骰子"
+printf '  %-10s %s\n' progress "假安装进度条"
+printf '  %-10s %s\n' luck     "今日运势（按日期固定）"
+printf '  %-10s %s\n' crt      "关机特效"
+printf '  %-10s %s\n' weather  "终端市天气预报"
+printf '  %-10s %s\n' yay      "撒彩带（耶！）"
+printf '  %-10s %s\n' maze     "极光迷宫小游戏"
+printf '\n'
+printf '  %-10s %s\n' term     "屏幕尺寸总控（term 100 30 / term test）"
+printf '  %-10s %s\n' random   "随机触发一个"
+printf '  %-10s %s\n' ba       "Bad Apple 字符动画（= badapple）"
+printf '  %-10s %s\n' menu     "这份菜单"
+printf '  %-10s %s\n' doctor   "装坏了跑这个，看哪里不对"
+printf '\n'
+printf "${D}猜不出命令干什么？直接敲进去就知道了。${R}\n"

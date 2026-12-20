@@ -1,0 +1,17 @@
+#!/bin/sh
+# badapple —— ba 的别名，行为完全一致
+DOC="$HOME/Documents"
+PY="$DOC/badapple.py"
+
+if [ ! -f "$PY" ]; then
+    echo "找不到 $PY"
+    echo "请重新运行 install.sh，或把 badapple.py 放到 ~/Documents/ 下。"
+    exit 1
+fi
+
+if ! command -v ffmpeg >/dev/null 2>&1; then
+    echo "提示：没有检测到 ffmpeg，先运行 pkg install ffmpeg"
+fi
+
+cd "$DOC" || exit 1
+exec python3 "$PY" "$@"

@@ -1,0 +1,25 @@
+#!/bin/sh
+# random —— 从彩蛋包里随机挑一个跑
+EGGS="ghost potato crash wisdom secret roulette matrix hack train coffee coin dice progress luck crt weather yay maze"
+BIN="$HOME/Documents/bin"
+EGGDIR="$HOME/Documents/eggs"
+
+if ! command -v python3 >/dev/null 2>&1; then
+    echo "没有 python3：pkg install python3"
+    exit 1
+fi
+
+pick=$(python3 -c 'import random,sys;print(random.choice(sys.argv[1].split()))' "$EGGS")
+[ -n "$pick" ] || exit 1
+printf '\033[2m随机彩蛋：%s\033[0m\n' "$pick"
+
+if [ -x "$BIN/$pick" ]; then
+    exec "$BIN/$pick" "$@"
+fi
+
+# 启动器不在，就直接跑源文件
+if [ -f "$EGGDIR/$pick.py" ]; then
+    exec python3 "$EGGDIR/$pick.py" "$@"
+fi
+
+echo "找不到 $pick（$EGGDIR/$pick.py）—— 重新跑一次 install.sh"

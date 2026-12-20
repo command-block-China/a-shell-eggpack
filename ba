@@ -1,0 +1,37 @@
+#!/bin/sh
+# ba —— Bad Apple 字符动画启动器（a-shell）
+# 由 candybag 扩展包安装到 ~/Documents/bin/ba
+# 用法：ba [传给 badapple.py 的额外参数]
+
+DOC="$HOME/Documents"
+PY="$DOC/badapple.py"
+VID="$DOC/badapple.mp4"
+
+if [ ! -f "$PY" ]; then
+    echo "找不到 $PY"
+    echo "请重新运行 install.sh，或把 badapple.py 放到 ~/Documents/ 下。"
+    exit 1
+fi
+
+# 允许 mp4 / m4v / mov，任意一个存在就算有视频
+if [ ! -f "$VID" ]; then
+    for ext in m4v mov; do
+        if [ -f "$DOC/badapple.$ext" ]; then
+            VID="$DOC/badapple.$ext"
+            break
+        fi
+    done
+fi
+
+if [ ! -f "$VID" ]; then
+    echo "提示：没找到视频文件（预期 $DOC/badapple.mp4），脚本可能会报错。"
+fi
+
+if ! command -v ffmpeg >/dev/null 2>&1; then
+    echo "提示：没有检测到 ffmpeg，先运行 pkg install ffmpeg"
+fi
+
+# badapple.py 用相对路径找视频，所以必须在 ~/Documents 下运行
+cd "$DOC" || exit 1
+
+exec python3 "$PY" "$@"
