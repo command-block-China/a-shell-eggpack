@@ -40,13 +40,18 @@ mkdir -p "$BIN" "$EGGDIR"
 fetch() {
     _name="$1"
     _dest="$2"
-    for _m in $MIRRORS; do
-        rm -f "$_dest"
-        curl -L --connect-timeout 5 --max-time 45 -o "$_dest" "$_m/$_name" 2>/dev/null
-        # 镜像挂了会返回 HTML 错误页，别把它当文件
-        if [ -s "$_dest" ] && ! grep -qiE '^ *(<!doctype|<html|404:|500:|error|Couldn.t find|Failed to resolve|Package size exceeded)' "$_dest"; then
-            return 0
-        fi
+    _r=0
+    while [ "$_r" -lt 2 ]; do            # 一轮不行整条再来一轮，CDN 偶尔抽风
+        _r=$(( _r + 1 ))
+        for _m in $MIRRORS; do
+            rm -f "$_dest"
+            curl -L --connect-timeout 5 --max-time 45 -o "$_dest" "$_m/$_name" 2>/dev/null
+            # 镜像挂了会返回 HTML 错误页，别把它当文件
+            if [ -s "$_dest" ] && ! grep -qiE '^ *(<!doctype|<html|404:|429:|500:|503:|error|Couldn.t find|Failed to resolve|Package size exceeded|rate limit)' "$_dest"; then
+                return 0
+            fi
+        done
+        sleep 1
     done
     rm -f "$_dest"
     return 1
