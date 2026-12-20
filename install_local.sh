@@ -12,7 +12,7 @@ SRC=$(cd "$(dirname "$0")" 2>/dev/null && pwd) || SRC="$PWD"
 BIN="$HOME/Documents/bin"
 DOC="$HOME/Documents"
 EGGDIR="$DOC/eggs"
-EGGS="ghost potato crash wisdom secret roulette matrix hack train coffee coin dice progress luck crt weather yay maze term"
+EGGS="ghost potato crash wisdom secret roulette matrix hack train coffee coin dice progress luck crt weather yay maze term gunmu"
 
 say()  { printf '\033[36m==>\033[0m %s\n' "$1"; }
 warn() { printf '\033[33m[!]\033[0m %s\n' "$1"; }
@@ -43,6 +43,8 @@ for _e in $EGGS; do
     fi
 done
 mkc sl train
+mkc 滚木 gunmu
+mkc gunmu gunmu
 [ -f "$SRC/eggs/cbterm.py" ] && cp "$SRC/eggs/cbterm.py" "$EGGDIR/cbterm.py"
 ok "$_n 个彩蛋装好了（含尺寸总控 term）"
 
