@@ -40,8 +40,11 @@ def paint(bg, rows, cols):
 
 
 def restore():
-    sys.stdout.write(RESET + CLEAR + HOME + "\033[?25h")
-    sys.stdout.flush()
+    try:
+        sys.stdout.write(RESET + CLEAR + HOME + "\033[?25h")
+        sys.stdout.flush()
+    except Exception:
+        pass
 
 
 def main(argv):
@@ -79,6 +82,6 @@ def main(argv):
 if __name__ == "__main__":
     try:
         sys.exit(main(sys.argv))
-    except (KeyboardInterrupt, BrokenPipeError):
+    except BaseException:
         restore()
         sys.exit(0)
