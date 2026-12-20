@@ -9,10 +9,10 @@
 # （Quick Look 渲染不了网页），所以这里改走 GitHub Pages 的 http 链接。
 # jsDelivr 会把 .html 当 text/plain 发，Safari 只显示源码，用不了。
 
-# 主用：豆包 CDN（国内直连快，content-type 是 text/html，Safari 能正常渲染）
-URL="https://aka.doubaocdn.com/s/oqfU8hLDmp"
-# 备用：GitHub Pages（同样 text/html，国内时快时慢）
-URL2="https://command-block-china.github.io/a-shell-eggpack/eggpack.html"
+# 主用：GitHub Pages（仓库自带托管，无限速、随提交自动更新、content-type 是 text/html）
+URL="https://command-block-china.github.io/a-shell-eggpack/eggpack.html"
+# 备用：豆包 CDN（国内有时更快，但可能限速）
+URL2="https://aka.doubaocdn.com/s/oqfU8hLDmp"
 LOCAL="$HOME/Documents/eggpack.html"
 
 case "$1" in
