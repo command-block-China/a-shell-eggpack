@@ -6,10 +6,13 @@
 #   app local    起本地服务器（离线用，窗口别关）
 #
 # 说明：a-Shell 的 open 对 .html 文件只能把文件丢给系统分享面板
-# （Quick Look 渲染不了网页），所以这里改走 http 链接。
+# （Quick Look 渲染不了网页），所以这里改走 GitHub Pages 的 http 链接。
+# jsDelivr 会把 .html 当 text/plain 发，Safari 只显示源码，用不了。
 
-BASE="https://cdn.jsdelivr.net/gh/command-block-China/a-shell-eggpack@main"
-URL="$BASE/eggpack.html"
+# 主用：豆包 CDN（国内直连快，content-type 是 text/html，Safari 能正常渲染）
+URL="https://aka.doubaocdn.com/s/oqfU8hLDmp"
+# 备用：GitHub Pages（同样 text/html，国内时快时慢）
+URL2="https://command-block-china.github.io/a-shell-eggpack/eggpack.html"
 LOCAL="$HOME/Documents/eggpack.html"
 
 case "$1" in
@@ -19,6 +22,7 @@ case "$1" in
         ;;
     url)
         echo "$URL"
+        echo "$URL2"
         exit 0
         ;;
     local|serve)
@@ -68,4 +72,5 @@ cat <<EOF
      → app local   起本地服务，Safari 访问 127.0.0.1:8765
 
    链接：$URL
+   备用：$URL2
 EOF
