@@ -10,13 +10,15 @@
 REPO="command-block-China/a-shell-eggpack"
 BRANCH="main"
 
-# raw.githubusercontent.com 有 CDN 缓存、国内还常常打不开，所以按顺序试：
-# github(无缓存) → jsDelivr → raw → gh-proxy（ghproxy.net 会 500，不要放前面）
+# 国内直连 raw.githubusercontent.com 基本连不上（curl 报 error 7 / 3ms 秒失败），
+# 所以按“国内能通”的顺序试：jsDelivr(国内有节点) → gh-proxy → github → raw
 MIRRORS="
-https://github.com/$REPO/raw/refs/heads/$BRANCH
 https://cdn.jsdelivr.net/gh/$REPO@$BRANCH
-https://raw.githubusercontent.com/$REPO/$BRANCH
+https://gcore.jsdelivr.net/gh/$REPO@$BRANCH
 https://gh-proxy.com/https://raw.githubusercontent.com/$REPO/$BRANCH
+https://github.com/$REPO/raw/refs/heads/$BRANCH
+https://raw.githubusercontent.com/$REPO/$BRANCH
+https://fastly.jsdelivr.net/gh/$REPO@$BRANCH
 "
 
 [ -n "$CB_MIRROR" ] && MIRRORS="$CB_MIRROR"   # 想指定镜像：CB_MIRROR=https://... sh install.sh
@@ -40,7 +42,7 @@ fetch() {
     _dest="$2"
     for _m in $MIRRORS; do
         rm -f "$_dest"
-        curl -L --max-time 60 -o "$_dest" "$_m/$_name" 2>/dev/null
+        curl -L --connect-timeout 5 --max-time 45 -o "$_dest" "$_m/$_name" 2>/dev/null
         # 镜像挂了会返回 HTML 错误页，别把它当文件
         if [ -s "$_dest" ] && ! grep -qiE '^ *(<!doctype|<html|404:|500:|error|Couldn.t find|Failed to resolve|Package size exceeded)' "$_dest"; then
             return 0
@@ -115,7 +117,7 @@ fi
 echo
 if [ -n "$FAILED" ]; then
     warn "这几个没下成功：$FAILED"
-    warn "网络抽风的话，换一条镜像命令重跑，或者用 install_local.sh 离线装"
+    warn "换个网络（4G/热点）再跑一次，或者用 install_local.sh 离线装（zip 里带着全部文件）"
 else
     ok "全部装好"
 fi
