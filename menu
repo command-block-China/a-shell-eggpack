@@ -27,6 +27,7 @@ printf '  %-10s %s\n' yay      "撒彩带（耶！）"
 printf '  %-10s %s\n' maze     "极光迷宫小游戏"
 printf '\n'
 printf '  %-10s %s\n' term     "屏幕尺寸总控（term 100 30 / term test）"
+printf '  %-10s %s\n' 滚木     "整屏白（回车恢复；滚木 3 = 白 3 秒）"
 printf '  %-10s %s\n' random   "随机触发一个"
 printf '  %-10s %s\n' ba       "Bad Apple 字符动画（= badapple）"
 printf '  %-10s %s\n' menu     "这份菜单"
