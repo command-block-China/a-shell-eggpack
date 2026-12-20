@@ -31,6 +31,7 @@ printf '  %-10s %s\n' 滚木     "整屏白（回车恢复；滚木 3 = 白 3 �
 printf '  %-10s %s\n' random   "随机触发一个"
 printf '  %-10s %s\n' ba       "Bad Apple 字符动画（= badapple）"
 printf '  %-10s %s\n' menu     "这份菜单"
+printf '  %-10s %s\n' gui      "字符图形界面（面板 + 编号选择）"
 printf '  %-10s %s\n' doctor   "装坏了跑这个，看哪里不对"
 printf '\n'
 printf "${D}猜不出命令干什么？直接敲进去就知道了。${R}\n"
