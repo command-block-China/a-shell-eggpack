@@ -57,7 +57,7 @@ fetch() {
             esac
             if [ -s "$_dest" ] && ! grep -qiE "$_bad" "$_dest"; then
                 case "$_name" in
-                    *.html) grep -qi "EGGPACK" "$_dest" || continue ;;
+                    *.html) grep -q "<title>EGGPACK</title>" "$_dest" || continue ;;
                 esac
                 return 0
             fi
