@@ -177,10 +177,13 @@ D.matrix=(e)=>{
 };
 
 D.ba=()=>{
+  const SRCS=['badapple.mp4','https://aka.doubaocdn.com/s/FQ5SKHUSVd'];
   const v=document.createElement('video');
-  v.src='badapple.mp4'; v.controls=true; v.autoplay=true; v.playsInline=true; v.muted=true;
+  v.controls=true; v.autoplay=true; v.playsInline=true; v.muted=true; v.preload='auto';
+  SRCS.forEach((u,i)=>{const s=document.createElement('source');s.src=u;
+    if(i===0)s.type='video/mp4';v.appendChild(s)});
   v.onerror=()=>{S.innerHTML=''; S.appendChild(Object.assign(document.createElement('div'),
-    {className:'mid',textContent:'没找到 badapple.mp4（和本页放同一个文件夹）'}))};
+    {className:'mid',textContent:'视频没加载出来（本地缺文件 + 网络不通）'}))};
   S.appendChild(v); stop=()=>v.pause();
 };
 
