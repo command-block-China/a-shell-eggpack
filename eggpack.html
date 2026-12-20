@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>EGGPACK</title>
+<style>
+:root{--bg:#07070d;--line:rgba(255,255,255,.09);--txt:#e9ecf5;--dim:#7d85a0;--cy:#4de2ff;--ye:#ffd166;--pk:#ff5c8a;--gr:#5cff9d;--vi:#b78bff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(120% 70% at 50% -10%,#1a1030 0%,#0a0a14 45%,var(--bg) 100%);
+ color:var(--txt);font:15px/1.5 -apple-system,ui-monospace,"SF Mono",Menlo,monospace;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+ background-size:44px 44px;opacity:.25;pointer-events:none;mask-image:radial-gradient(70% 60% at 50% 0%,#000 20%,transparent 100%)}
+.wrap{max-width:760px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px 40px;position:relative}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 0 18px}
+h1{margin:0;font-size:26px;letter-spacing:.16em;font-weight:800;
+ background:linear-gradient(92deg,#fff 10%,var(--cy) 55%,var(--vi) 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--dim);font-size:12px;letter-spacing:.18em;margin-top:4px}
+.clock{text-align:right;font-variant-numeric:tabular-nums}
+.clock b{font-size:20px;letter-spacing:.04em}
+.clock span{display:block;color:var(--dim);font-size:11px;letter-spacing:.14em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+@media(max-width:430px){.grid{grid-template-columns:1fr 1fr;gap:9px}}
+.card{position:relative;border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:16px;padding:13px 13px 12px;
+ cursor:pointer;overflow:hidden;transition:transform .16s,border-color .16s,background .16s}
+.card:active{transform:scale(.965)}
+.card .no{position:absolute;top:9px;right:11px;font-size:10px;color:var(--dim);letter-spacing:.1em}
+.card .ico{font-size:19px;line-height:1;filter:saturate(1.2)}
+.card .nm{margin-top:9px;font-weight:700;font-size:14.5px;letter-spacing:.02em}
+.card .ds{margin-top:2px;color:var(--dim);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .bar{position:absolute;left:0;right:0;bottom:0;height:2px;opacity:.85}
+.hint{margin-top:22px;color:var(--dim);font-size:11.5px;letter-spacing:.12em;text-align:center}
+/* 演示层 */
+#ov{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:50}
+#ov.on{display:flex}
+#ov .hd{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;
+ font-size:12px;color:var(--dim);letter-spacing:.14em}
+#ov .hd b{color:var(--txt);letter-spacing:.2em}
+#ov .cl{border:1px solid var(--line);background:none;color:var(--txt);border-radius:999px;padding:6px 14px;font:inherit;font-size:12px}
+#stage{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#stage>*{max-width:100%}
+canvas{width:100%;height:100%;display:block}
+.term{width:100%;height:100%;padding:16px;overflow:hidden;font-size:12.5px;line-height:1.45;white-space:pre-wrap;color:#c9f7c0}
+.term .cur{background:#c9f7c0;color:#04110a}
+video{width:100%;height:100%;object-fit:contain;background:#000}
+.big{font-size:64px;text-align:center;padding:24px}
+.mid{font-size:13px;color:var(--dim);text-align:center;padding:0 24px;letter-spacing:.1em}
+.panel{align-self:stretch;margin:auto;width:calc(100% - 32px);max-width:520px;border:1px solid var(--line);border-radius:18px;padding:20px;background:rgba(255,255,255,.04)}
+.panel h3{margin:0 0 6px;font-size:16px;letter-spacing:.06em}
+.panel p{margin:0;color:var(--dim);font-size:12.5px;line-height:1.7}
+input[type=range]{width:100%}
+#wh{position:fixed;inset:0;background:#fff;display:none;z-index:60}
+#wh.on{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>EGGPACK</h1>
+      <div class="sub">A-SHELL · 22 EGGS</div>
+    </div>
+    <div class="clock"><b id="tm">--:--</b><span id="dt">----.--.--</span></div>
+  </header>
+  <div class="grid" id="grid"></div>
+  <div class="hint">点一张卡片试试 · 全部离线运行</div>
+</div>
+
+<div id="ov">
+  <div class="hd"><b id="ovt">DEMO</b><button class="cl" onclick="closeOv()">关闭</button></div>
+  <div id="stage"></div>
+</div>
+<div id="wh" onclick="this.classList.remove('on')"></div>
+
+<script>
+const C={cy:'#4de2ff',ye:'#ffd166',pk:'#ff5c8a',gr:'#5cff9d',vi:'#b78bff',wh:'#e9ecf5',bl:'#5a8cff',or:'#ff9f45'};
+
+const EGGS=[
+ ['matrix','数字雨','雨一直下',C.gr,'matrix'],
+ ['ba','Bad Apple','字符动画',C.wh,'ba'],
+ ['train','火车','呜呜——',C.ye,'train'],
+ ['maze','迷宫','自己走一遍',C.gr,'maze'],
+ ['crt','老电视','扫描线',C.wh,'crt'],
+ ['yay','撒花','🎉',C.vi,'yay'],
+ ['ghost','幽灵','有人吗',C.wh,'ghost'],
+ ['crash','蓝屏','Kernel Panic',C.bl,'crash'],
+ ['hack','入侵','ACCESS GRANTED',C.gr,'hack'],
+ ['weather','天气','局部有雨',C.cy,'weather'],
+ ['potato','土豆','我是土豆',C.ye,'potato'],
+ ['wisdom','毒鸡汤','来一口',C.pk,'wisdom'],
+ ['secret','秘密','点开才知道',C.cy,'secret'],
+ ['roulette','轮盘','一发入魂',C.pk,'roulette'],
+ ['coffee','咖啡','提神',C.ye,'coffee'],
+ ['coin','抛硬币','正还是反',C.ye,'coin'],
+ ['dice','骰子','掷一把',C.wh,'dice'],
+ ['progress','进度条','永远 99%',C.gr,'progress'],
+ ['luck','运势','今日宜…',C.vi,'luck'],
+ ['滚木','整屏白','经典恶作剧',C.wh,'gunmu'],
+ ['term','屏幕尺寸','算一下',C.cy,'term'],
+ ['app','图形界面','你正在看',C.vi,'app']
+];
+
+const grid=document.getElementById('grid');
+EGGS.forEach((e,i)=>{
+  const d=document.createElement('div');
+  d.className='card';
+  d.innerHTML=`<div class="no">${String(i+1).padStart(2,'0')}</div>
+    <div class="ico" style="color:${e[3]}">◆</div>
+    <div class="nm">${e[0]}</div><div class="ds">${e[2]}</div>
+    <div class="bar" style="background:linear-gradient(90deg,${e[3]},transparent)"></div>`;
+  d.onclick=()=>openOv(e);
+  grid.appendChild(d);
+});
+
+function tick(){
+  const n=new Date();
+  const p=x=>String(x).padStart(2,'0');
+  document.getElementById('tm').textContent=p(n.getHours())+':'+p(n.getMinutes())+':'+p(n.getSeconds());
+  document.getElementById('dt').textContent=n.getFullYear()+'.'+p(n.getMonth()+1)+'.'+p(n.getDate());
+}
+tick();setInterval(tick,1000);
+
+let stop=null,raf=0;
+function clearStage(){
+  cancelAnimationFrame(raf); if(stop){try{stop()}catch(e){} stop=null;}
+  const s=document.getElementById('stage'); s.innerHTML='';
+}
+function openOv(e){
+  document.getElementById('ov').classList.add('on');
+  document.getElementById('ovt').textContent=e[0].toUpperCase();
+  clearStage();
+  const fn=D[e[4]]||D.plain; fn(e);
+}
+function closeOv(){
+  clearStage(); document.getElementById('ov').classList.remove('on');
+}
+
+const S=document.getElementById('stage');
+function canvasDemo(w,h,draw){
+  w = w || S.clientWidth || innerWidth;
+  h = h || S.clientHeight || innerHeight;
+  const c=document.createElement('canvas');
+  c.width=w; c.height=h; S.appendChild(c);
+  const g=c.getContext('2d');
+  let t=0;
+  if(draw.setup) draw.setup(g,w,h);
+  const loop=()=>{draw(g,w,h,t++); raf=requestAnimationFrame(loop)};
+  loop();
+  return c;
+}
+function txtDemo(html,color){
+  const d=document.createElement('div');
+  d.className='term'; d.style.color=color||'#c9f7c0';
+  S.appendChild(d); return d;
+}
+
+const D={};
+
+D.matrix=(e)=>{
+  canvasDemo(S.clientWidth,S.clientHeight,(g,w,h,fr)=>{
+    g.fillStyle='rgba(0,0,0,.09)'; g.fillRect(0,0,w,h);
+    if(!g.cols||g.cols[0].length!==Math.floor(w/14)){
+      g.cols=[]; g.cols[0]=[];
+      for(let i=0;i<Math.floor(w/14);i++) g.cols[0][i]=Math.random()*-40;
+    }
+    g.fillStyle=e[3]; g.font='14px ui-monospace,monospace';
+    g.cols[0].forEach((y,i)=>{
+      const ch=String.fromCharCode(0x30A0+Math.random()*96|0);
+      g.fillText(ch,i*14,y*16);
+      if(y*16>h&&Math.random()>.975) g.cols[0][i]=0;
+      g.cols[0][i]+=.6;
+    });
+  });
+};
+
+D.ba=()=>{
+  const v=document.createElement('video');
+  v.src='badapple.mp4'; v.controls=true; v.autoplay=true; v.playsInline=true; v.muted=true;
+  v.onerror=()=>{S.innerHTML=''; S.appendChild(Object.assign(document.createElement('div'),
+    {className:'mid',textContent:'没找到 badapple.mp4（和本页放同一个文件夹）'}))};
+  S.appendChild(v); stop=()=>v.pause();
+};
+
+D.train=(e)=>{
+  const d=txtDemo('',e[3]);
+  let x=0, lines=[];
+  stop=()=>{};
+  const art=['   ____','  |    |___','  |________|==','  |_|_|_|_|','   (o) (o)'];
+  const iv=setInterval(()=>{
+    const w=Math.floor(d.clientWidth/7.4)||30;
+    x=(x+1)%(w+20);
+    d.textContent=art.map((l,i)=>' '.repeat(Math.max(0,x-4))+l).join('\n');
+  },80);
+  stop=()=>clearInterval(iv);
+};
+
+D.maze=(e)=>{
+  const d=txtDemo('',e[3]);
+  const W=21,H=15;
+  let m=[],px=1,py=1,steps=0;
+  const build=()=>{
+    m=Array.from({length:H},()=>Array(W).fill('#'));
+    const carve=(x,y)=>{m[y][x]=' ';
+      [[2,0],[-2,0],[0,2],[0,-2]].sort(()=>Math.random()-.5).forEach(([dx,dy])=>{
+        const nx=x+dx,ny=y+dy;
+        if(nx>0&&ny>0&&nx<W-1&&ny<H-1&&m[ny][nx]==='#'){m[y+dy/2][x+dx/2]=' ';carve(nx,ny);}
+      });};
+    carve(1,1); m[1][1]='S'; m[H-2][W-2]='E';
+  };
+  build();
+  const draw=()=>{
+    d.textContent=m.map((row,y)=>row.map((c,x)=>(x===px&&y===py)?'@':c).join('')).join('\n')
+      +'\n步数 '+steps+(px===W-2&&py===H-2?'   →  到终点了，再来一局':'');
+  };
+  draw();
+  const key=(ev)=>{
+    const k=ev.key, mv={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k];
+    if(!mv)return;
+    const nx=px+mv[0],ny=py+mv[1];
+    if(m[ny]&&m[ny][nx]!=='#'){px=nx;py=ny;steps++;if(m[ny][nx]==='E'){build();px=1;py=1;steps=0;}}
+    draw();
+  };
+  addEventListener('keydown',key);
+  d.addEventListener('click',()=>{const mv=[[0,1],[1,0],[0,-1],[-1,0]][Math.random()*4|0];
+    const nx=px+mv[0],ny=py+mv[1];
+    if(m[ny]&&m[ny][nx]!=='#'){px=nx;py=ny;steps++;} draw();});
+  stop=()=>removeEventListener('keydown',key);
+};
+
+D.crt=(e)=>{
+  const d=txtDemo('',e[3]);
+  d.style.cssText+='text-shadow:0 0 6px rgba(120,255,150,.55)';
+  const log=['$ ./watch.sh','tuning channel 3 ...','signal: 98%','snow noise filtered','> 按一下有惊喜','','  ██████  ██████  ██████','  ██  ██  ██  ██     ██','  ██████  ██  ██     ██','  ██      ██  ██     ██','  ██      ██████     ██'];
+  let i=0;
+  const iv=setInterval(()=>{i=(i+1)%(log.length+1);d.textContent=log.slice(0,i).join('\n');},260);
+  d.style.animation='flicker .18s infinite';
+  const st=document.createElement('style');
+  st.textContent='@keyframes flicker{0%{opacity:1}50%{opacity:.92}100%{opacity:1}}';
+  document.head.appendChild(st);
+  stop=()=>{clearInterval(iv);d.remove();};
+};
+
+D.yay=(e)=>{
+  const ps=[];
+  canvasDemo(S.clientWidth,S.clientHeight,(g,w,h)=>{
+    g.clearRect(0,0,w,h);
+    if(ps.length<160) for(let i=0;i<8;i++) ps.push({x:Math.random()*w,y:-10,vx:(Math.random()-.5)*2,vy:1+Math.random()*3,
+      c:['#ff5c8a','#ffd166','#4de2ff','#5cff9d','#b78bff'][Math.random()*5|0],r:2+Math.random()*3,a:Math.random()*6});
+    ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=.1;if(p.y>h+10){p.y=-10;p.x=Math.random()*w}
+      g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.r,-p.r/2,p.r*2,p.r);g.restore();});
+  });
+};
+
+D.ghost=(e)=>{
+  const d=document.createElement('div');
+  d.className='big'; d.textContent='👻';
+  d.style.animation='float 2.4s ease-in-out infinite'; d.style.color=e[3];
+  const st=document.createElement('style');
+  st.textContent='@keyframes float{0%,100%{transform:translateY(-12px)}50%{transform:translateY(12px)}}';
+  document.head.appendChild(st); S.appendChild(d);
+  const cap=document.createElement('div');
+  cap.className='mid'; cap.textContent='……有人在吗'; cap.style.position='absolute'; cap.style.bottom='18%';
+  S.appendChild(cap);
+};
+
+D.crash=(e)=>{
+  const d=txtDemo('','#cfe3ff');
+  d.style.background='#0a3d91'; d.style.color='#dbe9ff'; d.style.fontSize='12px';
+  const hex=()=>Array.from({length:8},()=>Math.floor(Math.random()*256).toString(16).padStart(2,'0')).join(' ');
+  const head=['*** STOP: 0x0000007B (0x'+hex()+')','','A problem has been detected and EGGPACK has been shut down','to prevent damage to your productivity.','','TECHNICAL INFORMATION:',''];
+  const iv=setInterval(()=>{
+    d.textContent=head.concat(Array.from({length:14},()=>hex()+'  '+hex()+'  '+hex())).join('\n');
+  },120);
+  stop=()=>clearInterval(iv);
+};
+
+D.hack=(e)=>{
+  const d=txtDemo('',e[3]);
+  const lines=['$ ssh root@target','[ok] bypass firewall','[ok] dumping hashes ...','[ok] escalating privileges','[ok] planting backdoor','[ok] cleaning logs','','  ██████  ACCESS GRANTED  ██████','','（假的，别慌）'];
+  let i=0; d.textContent='';
+  const cur=document.createElement('span'); cur.className='cur'; cur.textContent=' ';
+  d.appendChild(cur);
+  const iv=setInterval(()=>{
+    if(i<lines.length){cur.insertAdjacentText('beforebegin',lines[i]+'\n');i++;}
+    else clearInterval(iv);
+  },420);
+  stop=()=>clearInterval(iv);
+};
+
+D.weather=(e)=>{
+  const d=document.createElement('div'); d.className='panel'; d.style.textAlign='center';
+  d.innerHTML=`<div style="font-size:52px">🌧️</div>
+    <h3 style="margin-top:10px">蒙城 · 局部有雨</h3>
+    <p>气温 <b style="color:${e[3]}">18°</b> · 降水概率 87%<br>风向 东北 · 风力 3 级<br>建议：别信这个 App</p>`;
+  S.appendChild(d);
+};
+
+D.potato=(e)=>{
+  const d=document.createElement('div'); d.className='big'; d.textContent='🥔';
+  d.style.animation='spin 3s linear infinite';
+  const st=document.createElement('style'); st.textContent='@keyframes spin{to{transform:rotate(360deg)}}';
+  document.head.appendChild(st); S.appendChild(d);
+};
+
+D.wisdom=(e)=>{
+  const q=['你不是懒，你只是没充电。','今天也要开心，因为明天更忙。','努力不一定成功，但不努力一定很轻松。',
+    '别低头，皇冠会掉；别抬头，老师会瞪。','时间会治愈一切，除了作业。','人生没有白走的路，每一步都算数——尤其是下坡。'];
+  const d=document.createElement('div'); d.className='panel'; d.style.textAlign='center';
+  d.innerHTML=`<div style="font-size:40px">💊</div><h3 style="margin-top:8px" id="q">${q[Math.random()*q.length|0]}</h3>
+    <p style="margin-top:10px">点一下换一句</p>`;
+  d.onclick=()=>{document.getElementById('q').textContent=q[Math.random()*q.length|0]};
+  S.appendChild(d);
+};
+
+D.secret=(e)=>{
+  const d=document.createElement('div'); d.className='panel'; d.style.textAlign='center';
+  d.innerHTML=`<div style="font-size:44px">🔒</div><h3 style="margin-top:10px">按住不放</h3><p>秘密只给坚持的人</p>`;
+  const msg='你已经在终端里玩了一个下午。<br>该写作业了。';
+  let t=null;
+  const show=()=>{t=setTimeout(()=>{d.innerHTML=`<div style="font-size:44px">📜</div><h3 style="margin-top:10px;line-height:1.7">${msg}</h3>`},900)};
+  const hide=()=>clearTimeout(t);
+  d.addEventListener('pointerdown',show); d.addEventListener('pointerup',hide); d.addEventListener('pointerleave',hide);
+  S.appendChild(d);
+};
+
+D.roulette=(e)=>{
+  const d=document.createElement('div'); d.className='panel'; d.style.textAlign='center';
+  d.innerHTML=`<div style="font-size:44px">🔫</div><h3 style="margin-top:10px">6 个弹巢，1 颗子弹</h3>
+    <p style="margin:8px 0 14px">点一下扣一次扳机</p>
+    <div style="font-size:13px;letter-spacing:.4em" id="ch">○ ○ ○ ○ ○ ○</div>
+    <div id="rs" style="margin-top:14px;font-size:15px;color:${e[3]}"></div>`;
+  S.appendChild(d);
+  let left=6, dead=false;
+  d.onclick=()=>{
+    if(dead)return;
+    left--;
+    if(Math.random()<1/left){dead=true;document.getElementById('rs').textContent='💥 砰 —— 你死了（重开即满血）';}
+    else{document.getElementById('ch').textContent=Array.from({length:left},()=>'●').concat(Array(left,6)).slice(0,6).join(' ');
+      document.getElementById('rs').textContent=left?(left+' 个空巢 · 继续'):'';}
+  };
+};
+
+D.coffee=(e)=>{
+  const d=document.createElement('div'); d.className='big'; d.textContent='☕';
+  d.style.animation='steam 2s ease-in-out infinite';
+  const st=document.createElement('style');
+  st.textContent='@keyframes steam{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.04)}}';
+  document.head.appendChild(st); S.appendChild(d);
+  const m=document.createElement('div'); m.className='mid'; m.style.position='absolute'; m.style.bottom='22%';
+  m.textContent='写代码不靠天赋，靠咖啡因'; S.appendChild(m);
+};
+
+D.coin=(e)=>{
+  const d=document.createElement('div'); d.className='big'; d.textContent='🪙';
+  d.style.transformStyle='preserve-3d';
+  const m=document.createElement('div'); m.className='mid'; m.style.position='absolute'; m.style.bottom='22%'; m.textContent='点一下抛';
+  S.appendChild(d); S.appendChild(m);
+  let spinning=false;
+  d.onclick=()=>{
+    if(spinning)return; spinning=true;
+    const r=Math.random()<.5;
+    let n=0;
+    const iv=setInterval(()=>{
+      d.style.transform='rotateY('+(n*180)+'deg)'; n++;
+      if(n>16){clearInterval(iv);d.style.transform='rotateY('+(r?0:180)+'deg)';
+        m.textContent=r?'正面 · 今天走运':'反面 · 再来一次'; spinning=false;}
+    },55);
+  };
+};
+
+D.dice=(e)=>{
+  const fa=['⚀','⚁','⚂','⚃','⚄','⚅'];
+  const d=document.createElement('div'); d.className='big'; d.textContent='⚄';
+  const m=document.createElement('div'); m.className='mid'; m.style.position='absolute'; m.style.bottom='22%'; m.textContent='点一下掷';
+  S.appendChild(d); S.appendChild(m);
+  d.onclick=()=>{
+    let n=0;
+    const iv=setInterval(()=>{d.textContent=fa[Math.random()*6|0];n++;
+      if(n>10){clearInterval(iv);m.textContent='掷出 '+d.textContent;}},70);
+  };
+};
+
+D.progress=(e)=>{
+  const d=document.createElement('div'); d.className='panel';
+  d.innerHTML=`<h3 style="color:${e[3]}">正在安装 EGGPACK</h3><p id="pl">0%</p>
+    <div style="height:10px;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:12px">
+      <div id="pb" style="height:100%;width:0;background:linear-gradient(90deg,${e[3]},#4de2ff);transition:width .5s"></div>
+    </div><p style="margin-top:12px" id="ps">解压中…</p>`;
+  S.appendChild(d);
+  let p=0;
+  const stages=['解压中…','编译 22 个彩蛋…','下载 badapple.mp4…','校验 md5…','快好了（骗你的）…','还剩 3 秒…','永远差 1%…'];
+  const iv=setInterval(()=>{
+    p=Math.min(99,p+Math.random()*9);
+    document.getElementById('pb').style.width=p+'%';
+    document.getElementById('pl').textContent=p.toFixed(1)+'%';
+    document.getElementById('ps').textContent=stages[Math.min(stages.length-1,Math.floor(p/15))];
+  },420);
+  stop=()=>clearInterval(iv);
+};
+
+D.luck=(e)=>{
+  const items=['宜：写作业','宜：摸鱼','宜：早睡','宜：打游戏','宜：看书','忌：熬夜','忌：内耗','忌：和同桌吵架'];
+  const d=document.createElement('div'); d.className='panel'; d.style.textAlign='center';
+  d.innerHTML=`<div style="font-size:44px">🔮</div><h3 style="margin-top:10px">今日运势</h3>
+    <p style="margin-top:10px;font-size:15px;color:${e[3]}" id="lv">${items.sort(()=>Math.random()-.5).slice(0,2).join(' · ')}</p>
+    <p style="margin-top:14px">点一下重新抽</p>`;
+  d.onclick=()=>{document.getElementById('lv').textContent=items.sort(()=>Math.random()-.5).slice(0,2).join(' · ')};
+  S.appendChild(d);
+};
+
+D.gunmu=()=>{
+  document.getElementById('wh').classList.add('on');
+  setTimeout(()=>document.getElementById('wh').classList.remove('on'),2600);
+};
+
+D.term=()=>{
+  const d=document.createElement('div'); d.className='panel';
+  const w=innerWidth,h=innerHeight;
+  const cw=Math.floor(w/8.4), ch=Math.floor(h/18);
+  d.innerHTML=`<h3>屏幕尺寸报告</h3>
+    <p>像素：${w} × ${h}<br>约可放：${cw} 列 × ${ch} 行<br>字符单元：约 8.4 × 18 px<br><br>
+    终端里的 <b style="color:${C.cy}">term</b> 命令看的是 a-Shell 的真实尺寸，这边只是网页的视口，通常对不上。</p>`;
+  S.appendChild(d);
+};
+
+D.app=(e)=>{
+  const d=document.createElement('div'); d.className='panel'; d.style.textAlign='center';
+  d.innerHTML=`<div style="font-size:44px">🪟</div><h3 style="margin-top:10px">你正在用</h3>
+    <p>这就是那个"图形界面"：一个单文件网页，Safari 打开，离线可用。<br><br>
+    终端里敲 <b style="color:${e[3]}">app</b> 会直接开这一页。</p>`;
+  S.appendChild(d);
+};
+
+D.plain=(e)=>{
+  const d=document.createElement('div'); d.className='panel'; d.style.textAlign='center';
+  d.innerHTML=`<h3>${e[0]}</h3><p>这个彩蛋的完整效果在终端里，网页版只做了简化演示。</p>`;
+  S.appendChild(d);
+};
+</script>
+</body>
+</html>
