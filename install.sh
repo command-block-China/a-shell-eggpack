@@ -8,15 +8,14 @@
 #   ~/Documents/eggs/ghost.py     ← 每个彩蛋一个独立 py 文件
 #   ~/Documents/bin/ghost         ← 3 行的启动器，exec python3 上面那个文件
 REPO="command-block-China/a-shell-eggpack"
-BRANCH="main"
+BRANCH="${CB_REF:-main}"   # CB_REF=<commit> 可锁定某个提交，保证拿到的不是 CDN 旧缓存
 
-# 国内直连 raw.githubusercontent.com 基本连不上（curl 报 error 7 / 3ms 秒失败），
-# 所以按“国内能通”的顺序试：jsDelivr(国内有节点) → gh-proxy → github → raw
+# 顺序：GitHub 原始地址最新（但有几分钟缓存），jsDelivr 快但 @分支 会滞后 12 小时
 MIRRORS="
-https://cdn.jsdelivr.net/gh/$REPO@$BRANCH
-https://gcore.jsdelivr.net/gh/$REPO@$BRANCH
-https://gh-proxy.com/https://raw.githubusercontent.com/$REPO/$BRANCH
 https://github.com/$REPO/raw/refs/heads/$BRANCH
+https://cdn.jsdelivr.net/gh/$REPO@$BRANCH
+https://gh-proxy.com/https://raw.githubusercontent.com/$REPO/$BRANCH
+https://gcore.jsdelivr.net/gh/$REPO@$BRANCH
 https://raw.githubusercontent.com/$REPO/$BRANCH
 https://fastly.jsdelivr.net/gh/$REPO@$BRANCH
 "
